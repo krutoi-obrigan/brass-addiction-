@@ -1,0 +1,9 @@
+Place your own sound files in this folder:
+voice_1.ogg
+voice_2.ogg
+voice_3.ogg
+voice_4.ogg
+voice_5.ogg
+
+These audio files are intentionally not included in the project archive.
+The sound events and sounds.json entries are already registered.

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.example.brassaddiction.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "brassaddiction-refmap.json",
+  "mixins": [
+    "BasinBrassOutputMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

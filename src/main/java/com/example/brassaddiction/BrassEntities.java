@@ -15,7 +15,7 @@ public final class BrassEntities {
             Registries.ENTITY_TYPE,
             new Identifier(BrassAddictionMod.MOD_ID, "brass_mimic"),
             EntityType.Builder.<BrassMimicEntity>create(BrassMimicEntity::new, SpawnGroup.MONSTER)
-                    .setDimensions(0.36F, 0.22F)
+                    .setDimensions(0.90F, 0.55F)
                     .maxTrackingRange(10)
                     .trackingTickInterval(2)
                     .build("brassaddiction:brass_mimic")

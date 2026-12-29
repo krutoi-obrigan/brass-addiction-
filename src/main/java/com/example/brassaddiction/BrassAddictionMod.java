@@ -295,7 +295,7 @@ public final class BrassAddictionMod implements ModInitializer {
 
         int cooldown = mimicSpawnCooldowns.getOrDefault(player.getUuid(), MIMIC_SPAWN_INTERVAL_TICKS);
         if (cooldown <= 0) {
-            spawnMimicsNear(player, 1, true);
+            spawnMimicsNear(player, 2, true);
             mimicSpawnCooldowns.put(player.getUuid(), MIMIC_SPAWN_INTERVAL_TICKS);
         } else {
             mimicSpawnCooldowns.put(player.getUuid(), cooldown - 1);
@@ -391,7 +391,8 @@ public final class BrassAddictionMod implements ModInitializer {
                 data.setVoiceCooldownTicks(voiceCooldown - 1);
                 changed = true;
             } else {
-                playRandomVoiceToPlayer(player, random.nextInt(BrassSounds.VOICES.length));
+                int voiceIndex = random.nextInt(20) == 0 ? 4 : random.nextInt(4);
+                playRandomVoiceToPlayer(player, voiceIndex);
                 data.setVoiceCooldownTicks(randomBetween(
                         random, VOICE_COOLDOWN_MIN_TICKS,
                         VOICE_COOLDOWN_MAX_TICKS

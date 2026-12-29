@@ -39,6 +39,29 @@ public final class PhoneGuideScreen extends Screen {
         if (elapsedTicks < TOTAL_TICKS) {
             elapsedTicks++;
         }
+
+        // Client-side failsafe: do not leave the game trapped in the guide
+        // if the server's close packet is delayed or lost.
+        if (elapsedTicks >= TOTAL_TICKS) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            stopGuideSound();
+            if (client.currentScreen == this) {
+                client.setScreen(null);
+            }
+        }
+    }
+
+    private void stopGuideSound() {
+        MinecraftClient.getInstance().getSoundManager().stopSounds(
+                new Identifier(BrassAddictionMod.MOD_ID, "guide_sound"),
+                net.minecraft.sound.SoundCategory.MASTER
+        );
+    }
+
+    @Override
+    public void removed() {
+        stopGuideSound();
+        super.removed();
     }
 
     @Override

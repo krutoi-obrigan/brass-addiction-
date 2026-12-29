@@ -31,6 +31,13 @@ public final class BrassMimicEntity extends PathAwareEntity {
         lifetimeTicks++;
 
         if (!getWorld().isClient) {
+            // Newly spawned mimics remain passive for five seconds.
+            // Clearing the target after the mob AI tick also prevents the
+            // target goal from immediately reacquiring a player during grace.
+            if (lifetimeTicks <= 100) {
+                setTarget(null);
+            }
+
             PlayerEntity nearest = getWorld().getClosestPlayer(this, 40.0D);
             if (lifetimeTicks > 1200 || nearest == null || squaredDistanceTo(nearest) > 40.0D * 40.0D) {
                 discard();

@@ -29,6 +29,7 @@ public final class BrassMimicRenderer extends EntityRenderer<BrassMimicEntity> {
             MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light
     ) {
         matrices.push();
+        matrices.scale(1.8F, 1.8F, 1.8F);
         matrices.translate(0.0D, 0.10D + Math.sin((entity.age + tickDelta) * 0.12D) * 0.025D, 0.0D);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((entity.age + tickDelta) * 3.0F));

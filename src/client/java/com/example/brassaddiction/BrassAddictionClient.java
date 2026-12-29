@@ -2,9 +2,18 @@ package com.example.brassaddiction;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.util.TypedActionResult;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ActionResult;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
 
@@ -46,8 +55,54 @@ public final class BrassAddictionClient implements ClientModInitializer {
     private static final float STAGE_TWO_TEXT_SCALE = 1.45F;
     private static final int MAX_ACTIVE_THOUGHTS = 3;
 
+    private static boolean musicWasBlocked;
+    private static int dialogueTicks;
+    private static int dialogueIndex = -1;
+    private static final String[] BITE_DIALOGUE = {
+            "хмм зубы сломал...",
+            "но на вкус как металл...",
+            "медь и цинк?...",
+            "и теплый...",
+            "латунь - сплав меди и цинка?"
+    };
+
     @Override
     public void onInitializeClient() {
+        EntityRendererRegistry.register(BrassEntities.BRASS_MIMIC, BrassMimicRenderer::new);
+
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack stack = player.getStackInHand(hand);
+            if (!stack.isOf(BrassItems.PHONE)) {
+                return TypedActionResult.pass(stack);
+            }
+            if (world.isClient && player == MinecraftClient.getInstance().player) {
+                MinecraftClient.getInstance().setScreen(new PhoneGuideScreen());
+                ClientPlayNetworking.send(BrassAddictionMod.PHONE_START_PACKET_ID, PacketByteBufs.empty());
+            }
+            return TypedActionResult.success(stack, world.isClient);
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(
+                BrassAddictionMod.PHONE_CLOSE_PACKET_ID,
+                (client, handler, buf, responseSender) -> client.execute(() -> {
+                    client.getSoundManager().stopSounds(
+                            new net.minecraft.util.Identifier(BrassAddictionMod.MOD_ID, "guide_sound"),
+                            SoundCategory.MASTER
+                    );
+                    if (client.currentScreen instanceof PhoneGuideScreen) {
+                        client.setScreen(null);
+                    }
+                })
+        );
+
+        ClientPlayNetworking.registerGlobalReceiver(
+                BrassAddictionMod.BRASS_BITE_DIALOGUE_PACKET_ID,
+                (client, handler, buf, responseSender) -> client.execute(() -> {
+                    dialogueIndex = 0;
+                    dialogueTicks = 0;
+                })
+        );
+
         ClientPlayNetworking.registerGlobalReceiver(
                 BrassAddictionMod.PLAYER_DATA_PACKET_ID,
                 (client, handler, buf, responseSender) -> {
@@ -66,19 +121,48 @@ public final class BrassAddictionClient implements ClientModInitializer {
         );
 
         HudRenderCallback.EVENT.register(BrassAddictionClient::renderHud);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            boolean shouldBlockMusic = addiction > 50.0F;
+            if (shouldBlockMusic && !musicWasBlocked) {
+                client.getSoundManager().stopSounds(null, SoundCategory.MUSIC);
+            }
+            musicWasBlocked = shouldBlockMusic;
+
+            if (dialogueIndex >= 0) {
+                dialogueTicks++;
+                if (dialogueTicks >= 30) {
+                    dialogueTicks = 0;
+                    dialogueIndex++;
+                    if (dialogueIndex >= BITE_DIALOGUE.length) {
+                        dialogueIndex = -1;
+                    }
+                }
+            }
+        });
     }
 
     private static void renderHud(DrawContext context, float tickDelta) {
-        float currentAddiction = addiction;
-        if (currentAddiction <= BrassAddictionMod.ADDICTION_STAGE_ONE) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.world == null) {
             ACTIVE_THOUGHTS.clear();
             nextThoughtAtMillis = 0L;
             hasKnownStage = false;
             return;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.world == null) {
+        // Bite dialogue is independent of addiction stage.
+        if (dialogueIndex >= 0 && dialogueIndex < BITE_DIALOGUE.length) {
+            context.drawCenteredTextWithShadow(
+                    client.textRenderer,
+                    BITE_DIALOGUE[dialogueIndex],
+                    context.getScaledWindowWidth() / 2,
+                    context.getScaledWindowHeight() / 2,
+                    0xFFFFE6A3
+            );
+        }
+
+        float currentAddiction = addiction;
+        if (currentAddiction <= BrassAddictionMod.ADDICTION_STAGE_ONE) {
             ACTIVE_THOUGHTS.clear();
             nextThoughtAtMillis = 0L;
             hasKnownStage = false;
@@ -96,7 +180,14 @@ public final class BrassAddictionClient implements ClientModInitializer {
         }
 
         if (now >= nextThoughtAtMillis) {
-            spawnThought(context, now);
+            if (stageTwo) {
+                int burst = 2 + RANDOM.nextInt(2);
+                for (int i = 0; i < burst; i++) {
+                    spawnThought(context, now, true);
+                }
+            } else {
+                spawnThought(context, now, false);
+            }
             nextThoughtAtMillis = now + nextSpawnInterval(stageTwo);
         }
 
@@ -110,9 +201,10 @@ public final class BrassAddictionClient implements ClientModInitializer {
         for (Thought thought : ACTIVE_THOUGHTS) {
             renderThought(context, client, thought, now, stageTwo);
         }
+
     }
 
-    private static void spawnThought(DrawContext context, long now) {
+    private static void spawnThought(DrawContext context, long now, boolean stageTwo) {
         if (ACTIVE_THOUGHTS.size() >= MAX_ACTIVE_THOUGHTS) {
             ACTIVE_THOUGHTS.remove(0);
         }
@@ -120,16 +212,18 @@ public final class BrassAddictionClient implements ClientModInitializer {
         String phrase = THOUGHTS[RANDOM.nextInt(THOUGHTS.length)];
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
-        boolean stageTwo = addiction > BrassAddictionMod.ADDICTION_STAGE_TWO;
         float scale = stageTwo ? STAGE_TWO_TEXT_SCALE : 1.0F;
 
         MinecraftClient client = MinecraftClient.getInstance();
-        int textWidth = client.textRenderer.getWidth(phrase);
-        int maxX = Math.max(4, width - (int) (textWidth * scale) - 4);
+        int textWidth = (int) (client.textRenderer.getWidth(phrase) * scale);
+        int maxX = Math.max(4, width - textWidth - 4);
         int maxY = Math.max(18, height - 18);
 
-        int x = 4 + RANDOM.nextInt(Math.max(1, maxX - 3));
-        int y = 12 + RANDOM.nextInt(Math.max(1, maxY - 11));
+        // Thoughts cluster around the crosshair, but retain random offsets.
+        int centerX = width / 2 + RANDOM.nextInt(241) - 120;
+        int centerY = height / 2 + RANDOM.nextInt(161) - 80;
+        int x = Math.max(4, Math.min(maxX, centerX - textWidth / 2));
+        int y = Math.max(12, Math.min(maxY, centerY));
         long lifetime = randomLong(
                 THOUGHT_LIFETIME_MIN_MS,
                 THOUGHT_LIFETIME_MAX_MS
@@ -151,11 +245,13 @@ public final class BrassAddictionClient implements ClientModInitializer {
                 context.getScaledWindowWidth()
                         - (int) (client.textRenderer.getWidth(thought.text) * scale) - 4
         );
-        int x = Math.min(thought.x, maxX);
-        int y = Math.min(thought.y, Math.max(8, context.getScaledWindowHeight() - 16));
-
         int jitterX = stageTwo ? RANDOM.nextInt(7) - 3 : 0;
         int jitterY = stageTwo ? RANDOM.nextInt(7) - 3 : 0;
+        int x = Math.max(4, Math.min(maxX, thought.x + jitterX));
+        int y = Math.max(
+                8,
+                Math.min(context.getScaledWindowHeight() - 16, thought.y + jitterY)
+        );
 
         // Second stage flashes between visible and hidden states.
         if (stageTwo && (now / 110L) % 2L == 0L) {
@@ -171,7 +267,7 @@ public final class BrassAddictionClient implements ClientModInitializer {
 
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(x + jitterX, y + jitterY, 0.0F);
+        matrices.translate(x, y, 0.0F);
         matrices.scale(scale, scale, 1.0F);
         context.drawTextWithShadow(client.textRenderer, thought.text, 0, 0, color);
         matrices.pop();

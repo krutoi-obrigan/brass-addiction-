@@ -54,9 +54,10 @@ public final class PlayerDataState extends PersistentState {
                                 : dataTag.getInt("BrassCooldown")
                 );
 
-                data.setStageOneSlownessCooldownTicks(
-                        dataTag.contains("StageOneSlownessCooldownTicks")
-                                ? dataTag.getInt("StageOneSlownessCooldownTicks") : -1
+                data.setStageOneSlownessCooldownTicks(-1);
+                data.setBrassBiteCountLoaded(
+                        dataTag.contains("BrassBites") ? dataTag.getInt("BrassBites") : 0,
+                        dataTag.contains("BrassBiteDecayTicks") ? dataTag.getInt("BrassBiteDecayTicks") : 0
                 );
                 data.setStageTwoEffectCooldownTicks(
                         dataTag.contains("StageTwoEffectCooldownTicks")
@@ -95,6 +96,8 @@ public final class PlayerDataState extends PersistentState {
             dataTag.putFloat("Addiction", data.getAddiction());
             dataTag.putFloat("Amnesia", data.getAmnesia());
             dataTag.putInt("BrassCooldownTicks", data.getBrassCooldownTicks());
+            dataTag.putInt("BrassBites", data.getBrassBites());
+            dataTag.putInt("BrassBiteDecayTicks", data.getBrassBiteDecayTicks());
             dataTag.putInt(
                     "StageOneSlownessCooldownTicks",
                     data.getStageOneSlownessCooldownTicks()

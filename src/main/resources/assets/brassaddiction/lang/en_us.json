@@ -3,5 +3,9 @@
   "subtitles.brassaddiction.voice_2": "Intrusive thought",
   "subtitles.brassaddiction.voice_3": "Intrusive thought",
   "subtitles.brassaddiction.voice_4": "Intrusive thought",
-  "subtitles.brassaddiction.voice_5": "Intrusive thought"
+  "subtitles.brassaddiction.voice_5": "Intrusive thought",
+  "item.brassaddiction.phone": "Smartphone",
+  "item.brassaddiction.brass_life_support": "Brass Life Support Device",
+  "entity.brassaddiction.brass_mimic": "Brass Ingot Mimic",
+  "subtitles.brassaddiction.guide_sound": "Guide sound"
 }

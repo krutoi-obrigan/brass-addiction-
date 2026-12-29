@@ -3,5 +3,9 @@
   "subtitles.brassaddiction.voice_2": "Навязчивая мысль",
   "subtitles.brassaddiction.voice_3": "Навязчивая мысль",
   "subtitles.brassaddiction.voice_4": "Навязчивая мысль",
-  "subtitles.brassaddiction.voice_5": "Навязчивая мысль"
+  "subtitles.brassaddiction.voice_5": "Навязчивая мысль",
+  "item.brassaddiction.phone": "Смартфон",
+  "item.brassaddiction.brass_life_support": "Латунный аппарат жизнеобеспечения",
+  "entity.brassaddiction.brass_mimic": "Латунный слиток-мимик",
+  "subtitles.brassaddiction.guide_sound": "Звук гайда"
 }

@@ -1,2 +1,4 @@
-# brass-addiction-
-Mod for Minecraft Java 1.20.1 fabric, required create mod 6.0.8. The mod adds brass addiction and amnesia to the player.To get rid of the addiction and amnesia, you need to look at the guide on your phone or craft brass. 
+# Brass Addiction
+
+Fabric 1.20.1 addon for Create. See [README_RU.md](README_RU.md) for mechanics, resources and build instructions.
+

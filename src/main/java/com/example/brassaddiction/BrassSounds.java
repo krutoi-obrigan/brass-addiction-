@@ -7,6 +7,7 @@ import net.minecraft.util.Identifier;
 
 /** Registration of the five custom voice sound events. */
 public final class BrassSounds {
+    public static final SoundEvent GUIDE_SOUND = register("guide_sound");
     public static final SoundEvent VOICE_1 = register("voice_1");
     public static final SoundEvent VOICE_2 = register("voice_2");
     public static final SoundEvent VOICE_3 = register("voice_3");

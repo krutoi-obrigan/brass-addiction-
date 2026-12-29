@@ -6,6 +6,10 @@ public final class PlayerData {
     private float amnesia;
     private int brassCooldownTicks;
 
+    // Dose counter: one point decays every 12,000 ticks (10 minutes).
+    private int brassBites;
+    private int brassBiteDecayTicks;
+
     // -1 means that the corresponding stage timer has not been initialized.
     private int stageOneSlownessCooldownTicks = -1;
     private int stageTwoEffectCooldownTicks = -1;
@@ -39,6 +43,50 @@ public final class PlayerData {
 
     public void setAmnesia(float amnesia) {
         this.amnesia = clamp(amnesia);
+    }
+
+    public int getBrassBites() {
+        return brassBites;
+    }
+
+    public int getBrassBiteDecayTicks() {
+        return brassBiteDecayTicks;
+    }
+
+    public void setBrassBiteCountLoaded(int bites, int decayTicks) {
+        this.brassBites = Math.max(0, bites);
+        this.brassBiteDecayTicks = Math.max(0, Math.min(BrassAddictionMod.BRASS_BITE_DECAY_TICKS, decayTicks));
+    }
+
+    public void recordBrassBite() {
+        if (brassBites == 0) {
+            brassBiteDecayTicks = BrassAddictionMod.BRASS_BITE_DECAY_TICKS;
+        }
+        brassBites++;
+    }
+
+    /** Returns true when the stored dose counter or timer changed. */
+    public boolean tickBrassBiteDecay() {
+        if (brassBites <= 0) {
+            if (brassBiteDecayTicks != 0) {
+                brassBiteDecayTicks = 0;
+                return true;
+            }
+            return false;
+        }
+
+        if (brassBiteDecayTicks > 0) {
+            brassBiteDecayTicks--;
+            if (brassBiteDecayTicks > 0) {
+                return true;
+            }
+        }
+
+        brassBites = Math.max(0, brassBites - 1);
+        if (brassBites > 0) {
+            brassBiteDecayTicks = BrassAddictionMod.BRASS_BITE_DECAY_TICKS;
+        }
+        return true;
     }
 
     public int getBrassCooldownTicks() {

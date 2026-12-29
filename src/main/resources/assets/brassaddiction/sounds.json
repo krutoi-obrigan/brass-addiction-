@@ -2,31 +2,55 @@
   "voice_1": {
     "subtitle": "subtitles.brassaddiction.voice_1",
     "sounds": [
-      { "name": "brassaddiction:voice_1", "stream": false }
+      {
+        "name": "brassaddiction:voice_1",
+        "stream": false
+      }
     ]
   },
   "voice_2": {
     "subtitle": "subtitles.brassaddiction.voice_2",
     "sounds": [
-      { "name": "brassaddiction:voice_2", "stream": false }
+      {
+        "name": "brassaddiction:voice_2",
+        "stream": false
+      }
     ]
   },
   "voice_3": {
     "subtitle": "subtitles.brassaddiction.voice_3",
     "sounds": [
-      { "name": "brassaddiction:voice_3", "stream": false }
+      {
+        "name": "brassaddiction:voice_3",
+        "stream": false
+      }
     ]
   },
   "voice_4": {
     "subtitle": "subtitles.brassaddiction.voice_4",
     "sounds": [
-      { "name": "brassaddiction:voice_4", "stream": false }
+      {
+        "name": "brassaddiction:voice_4",
+        "stream": false
+      }
     ]
   },
   "voice_5": {
     "subtitle": "subtitles.brassaddiction.voice_5",
     "sounds": [
-      { "name": "brassaddiction:voice_5", "stream": false }
+      {
+        "name": "brassaddiction:voice_5",
+        "stream": false
+      }
+    ]
+  },
+  "guide_sound": {
+    "subtitle": "subtitles.brassaddiction.guide_sound",
+    "sounds": [
+      {
+        "name": "brassaddiction:guide_sound",
+        "stream": true
+      }
     ]
   }
 }

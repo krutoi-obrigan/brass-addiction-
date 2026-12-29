@@ -6,18 +6,23 @@ import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
 @Mixin(BasinBlockEntity.class)
 public abstract class BasinBrassOutputMixin {
-    @Inject(method = "acceptOutputs", at = @At("HEAD"))
+
+    @Inject(
+        method = "acceptOutputs",
+        at = @At("HEAD"),
+        remap = false
+    )
     private void brassaddiction$markBasinBrass(
             List<ItemStack> outputItems,
             List<?> outputFluids,
             boolean simulate,
-            CallbackInfo ci
+            CallbackInfoReturnable<Boolean> cir
     ) {
         if (simulate || outputItems == null) {
             return;

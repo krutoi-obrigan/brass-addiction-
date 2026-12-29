@@ -547,4 +547,7 @@ public final class BrassAddictionMod implements ModInitializer {
         buf.writeVarInt(data.getBrassCooldownTicks());
         ServerPlayNetworking.send(player, PLAYER_DATA_PACKET_ID, buf);
     }
+    private void registerServerTick() {
+        ServerTickEvents.END_SERVER_TICK.register(this::onEndServerTick);
+    }
 }

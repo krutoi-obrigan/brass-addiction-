@@ -2,6 +2,7 @@ package com.example.brassaddiction.mixin;
 
 import com.example.brassaddiction.BrassAddictionMod;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,10 +22,10 @@ public abstract class BasinBrassOutputMixin {
     private void brassaddiction$markBasinBrass(
             List<ItemStack> outputItems,
             List<?> outputFluids,
-            boolean simulate,
+            TransactionContext transaction,
             CallbackInfoReturnable<Boolean> cir
     ) {
-        if (simulate || outputItems == null) {
+        if (outputItems == null) {
             return;
         }
 
